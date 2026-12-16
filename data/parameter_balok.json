@@ -1,1 +1,13 @@
-
+{
+  "panjang_bentang_m": 8.0,
+  "beban_terpusat": [
+    {"nama": "P1", "posisi_m": 2.0, "gaya_kN": 1.5},
+    {"nama": "P2", "posisi_m": 5.0, "gaya_kN": 2.0}
+  ],
+  "material_dan_profil": {
+    "profil": "W 10x33",
+    "E_kN_m2": 200000000.0,
+    "I_m4": 0.00007076
+  },
+  "jumlah_grid_n": 800
+}
