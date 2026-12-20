@@ -1,90 +1,103 @@
-import os
-import csv
 import numpy as np
 import matplotlib.pyplot as plt
-from src.beam_model import load_parameters, hitung_reaksi_tumpuan, momen_lentur
-from src.ode_shooting import secant_shooting
-from src.numerical_calculus import lendutan_simpson, diferensiasi_central_dan_maksimum
-from src.analytical_validation import lendutan_analitik
 
-def main():
-    os.makedirs("hasil", exist_ok=True)
-    params = load_parameters()
+# ==========================================
+# PARAMETER SOAL (Gambar 48 & 49 - L = 6 m)
+# ==========================================
+# Jarak antar titik (meter)
+a = 2.0   # Jarak A ke C (P1)
+b1 = 3.0  # Jarak C ke D (P2)
+b2 = 1.0  # Jarak D ke B
 
-    L = params["panjang_bentang_m"]
-    beban_list = params["beban_terpusat"]
-    E = params["material_dan_profil"]["E_kN_m2"]
-    I = params["material_dan_profil"]["I_m4"]
-    EI = E * I
-    n = params["jumlah_grid_n"]
+L = a + b1 + b2  # Total panjang bentang (6 m)
 
-    x_grid = np.linspace(0, L, n + 1)
-    RA, RB = hitung_reaksi_tumpuan(L, beban_list)
-    M_vals = momen_lentur(x_grid, L, beban_list, RA)
+# Beban terpusat (kN)
+P1 = 1.5  # di titik C
+P2 = 2.0  # di titik D
 
-    # 1. Metode Shooting (Secant + RK4)
-    y_rk4, theta_rk4, theta0, jml_iter = secant_shooting(x_grid, L, beban_list, RA, EI)
+# Posisi beban dari titik A (meter)
+x_P1 = a
+x_P2 = a + b1
 
-    # 2. Metode Integrasi Numerik (Simpson 1/3)
-    y_simpson = lendutan_simpson(x_grid, M_vals, EI)
+# ==========================================
+# PERHITUNGAN REAKSI TUMPUAN
+# ==========================================
+# Sigma M_B = 0  --> R_A * L - P1*(L - x_P1) - P2*(L - x_P2) = 0
+R_A = (P1 * (L - x_P1) + P2 * (L - x_P2)) / L
+# Sigma M_A = 0  --> R_B * L - P1*x_P1 - P2*x_P2 = 0
+R_B = (P1 * x_P1 + P2 * x_P2) / L
 
-    # 3. Diferensiasi Numerik & Titik Maksimum
-    dydx_num, x_maks, y_maks = diferensiasi_central_dan_maksimum(x_grid, y_rk4)
+print("=== HASIL PERHITUNGAN REAKSI TUMPUAN ===")
+print(f"Panjang bentang (L) : {L:.2f} m")
+print(f"Reaksi di A (R_A)   : {R_A:.3f} kN")
+print(f"Reaksi di B (R_B)   : {R_B:.3f} kN")
+print(f"Cek kesetimbangan   : R_A + R_B = {R_A + R_B:.3f} kN (Total beban = {P1 + P2:.3f} kN)\n")
 
-    # 4. Solusi Analitik & Analisis Galat
-    y_eksak = lendutan_analitik(x_grid, L, beban_list, RA, EI)
-    galat_rk4 = np.max(np.abs(y_rk4 - y_eksak))
-    galat_simpson = np.max(np.abs(y_simpson - y_eksak))
+# ==========================================
+# PERHITUNGAN SFD (Gaya Lintang) & BMD (Momen)
+# ==========================================
+x = np.linspace(0, L, 1000)
+V = np.zeros_like(x)  # Gaya Lintang (kN)
+M = np.zeros_like(x)  # Momen Lentur (kNm)
 
-    # Batas lendutan izin (L/180 sesuai referensi LRFD)
-    batas_izin = L / 180.0
-    status_aman = "AMAN" if abs(y_maks) <= batas_izin else "TIDAK AMAN"
+for i, xi in enumerate(x):
+    # Gaya lintang (SFD)
+    if xi < x_P1:
+        V[i] = R_A
+    elif xi < x_P2:
+        V[i] = R_A - P1
+    else:
+        V[i] = R_A - P1 - P2
 
-    print("=== HASIL ANALISIS LENDUTAN BALOK SEDERHANA (KELOMPOK 3) ===")
-    print(f"Reaksi Tumpuan       : RA = {RA:.3f} kN | RB = {RB:.3f} kN")
-    print(f"Kekakuan Lentur (EI) : {EI:.2f} kNm^2")
-    print(f"Sudut Awal theta(0)  : {theta0:.6f} rad (konvergen dalam {jml_iter} iterasi Secant)")
-    print(f"Lendutan Maksimum    : {abs(y_maks)*1000:.4f} mm pada x = {x_maks:.3f} m")
-    print(f"Batas Lendutan Izin  : {batas_izin*1000:.2f} mm (L/180) -> Status: {status_aman}")
-    print(f"Galat Maksimum RK4   : {galat_rk4:.3e} m")
-    print(f"Galat Maks Simpson   : {galat_simpson:.3e} m")
+    # Momen lentur (BMD)
+    if xi <= x_P1:
+        M[i] = R_A * xi
+    elif xi <= x_P2:
+        M[i] = R_A * xi - P1 * (xi - x_P1)
+    else:
+        M[i] = R_A * xi - P1 * (xi - x_P1) - P2 * (xi - x_P2)
 
-    # Simpan tabel hasil ke CSV
-    with open("hasil/tabel_lendutan.csv", "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["x (m)", "Momen (kNm)", "y_RK4 (mm)", "y_Simpson (mm)", "y_Analitik (mm)", "Galat_RK4 (mm)"])
-        for i in range(0, len(x_grid), 50):  # sampling tiap 0.5 m
-            writer.writerow([
-                round(x_grid[i], 2),
-                round(M_vals[i], 4),
-                round(y_rk4[i] * 1000, 4),
-                round(y_simpson[i] * 1000, 4),
-                round(y_eksak[i] * 1000, 4),
-                f"{abs(y_rk4[i] - y_eksak[i]) * 1000:.2e}"
-            ])
+# Nilai momen di titik penting (C dan D)
+M_C = R_A * x_P1
+M_D = R_A * x_P2 - P1 * (x_P2 - x_P1)
 
-    # Plot Grafik BMD & Kurva Lendutan
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+print("=== HASIL PERHITUNGAN MOMEN ===")
+print(f"Momen di A (M_A)    : 0.000 kNm")
+print(f"Momen di C (M_C)    : {M_C:.3f} kNm")
+print(f"Momen di D (M_D)    : {M_D:.3f} kNm")
+print(f"Momen di B (M_B)    : 0.000 kNm")
 
-    ax1.plot(x_grid, M_vals, color="darkred", lw=2, label="Bending Moment M(x)")
-    ax1.fill_between(x_grid, M_vals, color="salmon", alpha=0.3)
-    ax1.set_ylabel("Momen Lentur (kNm)")
-    ax1.set_title("Diagram Momen Lentur & Kurva Lendutan Balok Sederhana (Kelompok 3)")
-    ax1.grid(True, linestyle="--", alpha=0.6)
-    ax1.legend()
+# ==========================================
+# VISUALISASI GRAFIK SFD & BMD
+# ==========================================
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
 
-    ax2.plot(x_grid, y_eksak * 1000, "k-", lw=3, label="Solusi Analitik (Eksak)")
-    ax2.plot(x_grid, y_rk4 * 1000, "b--", lw=2, label="Metode Shooting (RK4 + Secant)")
-    ax2.plot(x_grid, y_simpson * 1000, "g:", lw=2, label="Integrasi Numerik (Simpson 1/3)")
-    ax2.scatter([x_maks], [y_maks * 1000], color="red", zorder=5,
-                label=f"Maks: {abs(y_maks)*1000:.2f} mm di x={x_maks:.2f} m")
-    ax2.set_xlabel("Posisi Sepanjang Bentang Balok x (m)")
-    ax2.set_ylabel("Lendutan y (mm)")
-    ax2.grid(True, linestyle="--", alpha=0.6)
-    ax2.legend()
+# 1. Grafik SFD (Shear Force Diagram)
+ax1.plot(x, V, color='blue', linewidth=2)
+ax1.fill_between(x, V, 0, color='blue', alpha=0.2)
+ax1.axhline(0, color='black', linewidth=1)
+ax1.set_title('Shear Force Diagram (SFD) - Gaya Lintang', fontsize=12, fontweight='bold')
+ax1.set_ylabel('Gaya Lintang (kN)')
+ax1.grid(True, linestyle='--', alpha=0.6)
 
-    plt.tight_layout()
-    plt.savefig("hasil/kurva_lendutan.png", dpi=300)
-    print("Grafik disimpan ke 'hasil/kurva_lendutan.png' dan tabel ke 'hasil/tabel_lendutan.csv'.")
+# Label nilai pada SFD
+ax1.text(1.0, R_A + 0.1, f'+{R_A:.2f} kN', ha='center', color='blue', fontweight='bold')
+ax1.text(3.5, (R_A - P1) - 0.3, f'{R_A - P1:.2f} kN', ha='center', color='blue', fontweight='bold')
+ax1.text(5.5, (R_A - P1 - P2) + 0.15, f'{R_A - P1 - P2:.2f} kN', ha='center', color='blue', fontweight='bold')
 
-if __name__ == "__main__":
+# 2. Grafik BMD (Bending Moment Diagram)
+ax2.plot(x, M, color='red', linewidth=2)
+ax2.fill_between(x, M, 0, color='red', alpha=0.2)
+ax2.axhline(0, color='black', linewidth=1)
+ax2.set_title('Bending Moment Diagram (BMD) - Momen Lentur', fontsize=12, fontweight='bold')
+ax2.set_xlabel('Posisi Balok x (m)')
+ax2.set_ylabel('Momen Lentur (kNm)')
+ax2.grid(True, linestyle='--', alpha=0.6)
+
+# Label titik penting pada BMD
+ax2.plot([0, x_P1, x_P2, L], [0, M_C, M_D, 0], 'ro')
+ax2.text(x_P1, M_C + 0.15, f'M_C = {M_C:.2f} kNm', ha='center', color='red', fontweight='bold')
+ax2.text(x_P2, M_D + 0.15, f'M_D = {M_D:.2f} kNm', ha='center', color='red', fontweight='bold')
+
+plt.tight_layout()
+plt.show()
