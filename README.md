@@ -66,3 +66,6 @@ Program ini dibuat untuk menghitung reaksi perletakan ($R_A$ dan $R_B$), gaya li
 Pada perhitungan manual di buku referensi terdapat dua salah cetak:
 * **Panjang bentang ($L$):** Pada gambar tertulis $2 + 3 + 1 = 6\text{ m}$, tetapi di rumus buku tertulis $L = 8\text{ m}$. Dengan $L = 6\text{ m}$, hasil yang benar adalah $R_A = 1,333\text{ kN}$ dan $R_B = 2,167\text{ kN}$.
 * **Momen $M_D$:** Di buku tertulis $1,875 \times 5 - 1,5 \times 3 = 4,975\text{ kNm}$, seharusnya hasil aritmatikanya adalah **$4,875\text{ kNm}$**.
+* 
+## 7. Hasil Output Program (SFD & BMD)
+![Grafik SFD dan BMD](grafik_sfd_bmd.png)
