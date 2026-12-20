@@ -1,103 +1,78 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from src.beam_model import get_parameters, hitung_reaksi, momen_lentur
+from src.ode_shooting import secant_shooting
+from src.numerical_calculus import integrasi_simpson, diferensiasi_central
+from src.analytical_validation import lendutan_analitik
 
-# ==========================================
-# PARAMETER SOAL (Gambar 48 & 49 - L = 6 m)
-# ==========================================
-# Jarak antar titik (meter)
-a = 2.0   # Jarak A ke C (P1)
-b1 = 3.0  # Jarak C ke D (P2)
-b2 = 1.0  # Jarak D ke B
+def main():
+    p = get_parameters()
+    L = p["L"]
+    R_A, R_B = hitung_reaksi(p)
 
-L = a + b1 + b2  # Total panjang bentang (6 m)
+    # 1. RK4 + Secant Shooting Method
+    theta0, x, y_rk4, theta_rk4 = secant_shooting(p, n=200)
 
-# Beban terpusat (kN)
-P1 = 1.5  # di titik C
-P2 = 2.0  # di titik D
+    # 2. Integrasi Numerik (Simpson 1/3)
+    y_simpson = integrasi_simpson(x, theta_rk4)
 
-# Posisi beban dari titik A (meter)
-x_P1 = a
-x_P2 = a + b1
+    # 3. Diferensiasi Numerik (Central Difference)
+    dydx_num = diferensiasi_central(x, y_rk4)
 
-# ==========================================
-# PERHITUNGAN REAKSI TUMPUAN
-# ==========================================
-# Sigma M_B = 0  --> R_A * L - P1*(L - x_P1) - P2*(L - x_P2) = 0
-R_A = (P1 * (L - x_P1) + P2 * (L - x_P2)) / L
-# Sigma M_A = 0  --> R_B * L - P1*x_P1 - P2*x_P2 = 0
-R_B = (P1 * x_P1 + P2 * x_P2) / L
+    # 4. Solusi Analitik (Validasi)
+    y_eksak = lendutan_analitik(x, p)
 
-print("=== HASIL PERHITUNGAN REAKSI TUMPUAN ===")
-print(f"Panjang bentang (L) : {L:.2f} m")
-print(f"Reaksi di A (R_A)   : {R_A:.3f} kN")
-print(f"Reaksi di B (R_B)   : {R_B:.3f} kN")
-print(f"Cek kesetimbangan   : R_A + R_B = {R_A + R_B:.3f} kN (Total beban = {P1 + P2:.3f} kN)\n")
+    # Konversi ke milimeter (mm) agar mudah dibaca
+    y_rk4_mm = y_rk4 * 1000
+    y_simp_mm = y_simpson * 1000
+    y_eksak_mm = y_eksak * 1000
 
-# ==========================================
-# PERHITUNGAN SFD (Gaya Lintang) & BMD (Momen)
-# ==========================================
-x = np.linspace(0, L, 1000)
-V = np.zeros_like(x)  # Gaya Lintang (kN)
-M = np.zeros_like(x)  # Momen Lentur (kNm)
+    # Lendutan maksimum & batas izin (L / 360)
+    idx_max = np.argmin(y_rk4_mm)
+    y_max_mm = abs(y_rk4_mm[idx_max])
+    x_max = x[idx_max]
+    batas_izin_mm = (L * 1000) / 360.0
+    error_maks = np.max(np.abs(y_rk4_mm - y_eksak_mm))
 
-for i, xi in enumerate(x):
-    # Gaya lintang (SFD)
-    if xi < x_P1:
-        V[i] = R_A
-    elif xi < x_P2:
-        V[i] = R_A - P1
-    else:
-        V[i] = R_A - P1 - P2
+    print("=== HASIL ANALISIS LENDUTAN BALOK (TIM 3) ===")
+    print(f"Reaksi Tumpuan       : R_A = {R_A/1000:.3f} kN | R_B = {R_B/1000:.3f} kN")
+    print(f"Kemiringan Awal      : theta_0 = {theta0:.6f} rad (hasil Secant)")
+    print(f"Lendutan Maksimum    : {y_max_mm:.4f} mm di posisi x = {x_max:.3f} m")
+    print(f"Batas Izin (L/360)   : {batas_izin_mm:.4f} mm")
+    print(f"Status Keamanan      : {'AMAN' if y_max_mm <= batas_izin_mm else 'TIDAK AMAN'}")
+    print(f"Error Maks vs Eksak  : {error_maks:.6e} mm")
 
-    # Momen lentur (BMD)
-    if xi <= x_P1:
-        M[i] = R_A * xi
-    elif xi <= x_P2:
-        M[i] = R_A * xi - P1 * (xi - x_P1)
-    else:
-        M[i] = R_A * xi - P1 * (xi - x_P1) - P2 * (xi - x_P2)
+    # Visualisasi Grafik
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
 
-# Nilai momen di titik penting (C dan D)
-M_C = R_A * x_P1
-M_D = R_A * x_P2 - P1 * (x_P2 - x_P1)
+    # Plot 1: Kurva Lendutan
+    ax1.plot(x, y_rk4_mm, 'b-', linewidth=2.5, label='RK4 + Secant (Numerik)')
+    ax1.plot(x, y_simp_mm, 'g--', linewidth=1.8, label='Integrasi Simpson 1/3')
+    ax1.plot(x, y_eksak_mm, 'r:', linewidth=2.2, label='Solusi Analitik (Eksak)')
+    ax1.axhline(-batas_izin_mm, color='orange', linestyle='-.', label=f'Batas Izin L/360 ({batas_izin_mm:.2f} mm)')
+    ax1.plot(x_max, y_rk4_mm[idx_max], 'ko', markersize=7)
+    ax1.annotate(f'Max: {y_max_mm:.3f} mm\ndi x={x_max:.2f} m',
+                 xy=(x_max, y_rk4_mm[idx_max]),
+                 xytext=(x_max - 1.2, y_rk4_mm[idx_max] + 0.5),
+                 arrowprops=dict(arrowstyle='->'))
+    ax1.set_title('Kurva Lendutan Balok Sederhana (Numerik vs Analitik)', fontweight='bold')
+    ax1.set_ylabel('Lendutan y (mm)')
+    ax1.grid(True, linestyle='--', alpha=0.6)
+    ax1.legend()
 
-print("=== HASIL PERHITUNGAN MOMEN ===")
-print(f"Momen di A (M_A)    : 0.000 kNm")
-print(f"Momen di C (M_C)    : {M_C:.3f} kNm")
-print(f"Momen di D (M_D)    : {M_D:.3f} kNm")
-print(f"Momen di B (M_B)    : 0.000 kNm")
+    # Plot 2: Kemiringan (Diferensiasi Numerik)
+    ax2.plot(x, dydx_num, 'm-', linewidth=2, label="Kemiringan dy/dx (Central Difference)")
+    ax2.axhline(0, color='black', linewidth=1)
+    ax2.plot(x_max, dydx_num[idx_max], 'ko', label='Titik dy/dx = 0 (Lendutan Maks)')
+    ax2.set_title('Kurva Kemiringan Balok (Diferensiasi Numerik)', fontweight='bold')
+    ax2.set_xlabel('Posisi x (m)')
+    ax2.set_ylabel('Kemiringan (rad)')
+    ax2.grid(True, linestyle='--', alpha=0.6)
+    ax2.legend()
 
-# ==========================================
-# VISUALISASI GRAFIK SFD & BMD
-# ==========================================
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+    plt.tight_layout()
+    plt.savefig("grafik_lendutan_balok.png", dpi=150)
+    plt.show()
 
-# 1. Grafik SFD (Shear Force Diagram)
-ax1.plot(x, V, color='blue', linewidth=2)
-ax1.fill_between(x, V, 0, color='blue', alpha=0.2)
-ax1.axhline(0, color='black', linewidth=1)
-ax1.set_title('Shear Force Diagram (SFD) - Gaya Lintang', fontsize=12, fontweight='bold')
-ax1.set_ylabel('Gaya Lintang (kN)')
-ax1.grid(True, linestyle='--', alpha=0.6)
-
-# Label nilai pada SFD
-ax1.text(1.0, R_A + 0.1, f'+{R_A:.2f} kN', ha='center', color='blue', fontweight='bold')
-ax1.text(3.5, (R_A - P1) - 0.3, f'{R_A - P1:.2f} kN', ha='center', color='blue', fontweight='bold')
-ax1.text(5.5, (R_A - P1 - P2) + 0.15, f'{R_A - P1 - P2:.2f} kN', ha='center', color='blue', fontweight='bold')
-
-# 2. Grafik BMD (Bending Moment Diagram)
-ax2.plot(x, M, color='red', linewidth=2)
-ax2.fill_between(x, M, 0, color='red', alpha=0.2)
-ax2.axhline(0, color='black', linewidth=1)
-ax2.set_title('Bending Moment Diagram (BMD) - Momen Lentur', fontsize=12, fontweight='bold')
-ax2.set_xlabel('Posisi Balok x (m)')
-ax2.set_ylabel('Momen Lentur (kNm)')
-ax2.grid(True, linestyle='--', alpha=0.6)
-
-# Label titik penting pada BMD
-ax2.plot([0, x_P1, x_P2, L], [0, M_C, M_D, 0], 'ro')
-ax2.text(x_P1, M_C + 0.15, f'M_C = {M_C:.2f} kNm', ha='center', color='red', fontweight='bold')
-ax2.text(x_P2, M_D + 0.15, f'M_D = {M_D:.2f} kNm', ha='center', color='red', fontweight='bold')
-
-plt.tight_layout()
-plt.show()
+if __name__ == "__main__":
+    main()
