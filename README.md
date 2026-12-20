@@ -45,3 +45,24 @@ Program ini dibuat untuk menghitung reaksi perletakan ($R_A$ dan $R_B$), gaya li
 
 ## Catatan Validasi
 *(Di bagian ini nanti kamu bisa menuliskan perbandingan hasil kodingan dengan perhitungan manual di buku)*
+## 4. Sumber Studi Kasus & Parameter Soal
+* **Buku:** Mekanika Teknik untuk SMK/MAK Kelas X (Edisi 2013)
+* **Bagian:** Gambar 48 & 49 (Contoh soal balok sederhana dengan dua beban terpusat)
+* **Beban terpusat:** $P_1 = 1,5\text{ kN}$ (di titik C) dan $P_2 = 2\text{ kN}$ (di titik D)
+* **Jarak:** $A-C = 2\text{ m}$, $C-D = 3\text{ m}$, $D-B = 1\text{ m}$ (Total bentang $L = 6\text{ m}$)
+
+## 5. Cara Menjalankan Program
+1. Pastikan Python sudah terinstal di komputer.
+2. Instal library yang dibutuhkan:
+   ```bash
+   pip install numpy matplotlib
+   ```
+3. Jalankan program utama:
+   ```bash
+   python main.py
+   ```
+
+## 6. Catatan Validasi (Perbandingan dengan Buku)
+Pada perhitungan manual di buku referensi terdapat dua salah cetak:
+* **Panjang bentang ($L$):** Pada gambar tertulis $2 + 3 + 1 = 6\text{ m}$, tetapi di rumus buku tertulis $L = 8\text{ m}$. Dengan $L = 6\text{ m}$, hasil yang benar adalah $R_A = 1,333\text{ kN}$ dan $R_B = 2,167\text{ kN}$.
+* **Momen $M_D$:** Di buku tertulis $1,875 \times 5 - 1,5 \times 3 = 4,975\text{ kNm}$, seharusnya hasil aritmatikanya adalah **$4,875\text{ kNm}$**.
