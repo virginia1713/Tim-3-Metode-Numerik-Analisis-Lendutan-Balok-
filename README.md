@@ -69,3 +69,12 @@ Pada perhitungan manual di buku referensi terdapat dua salah cetak:
 * 
 ## 7. Hasil Output Program (SFD & BMD)
 ![Grafik SFD dan BMD](grafik_sfd_bmd.png)
+## 7. Metode Numerik yang Digunakan
+Proyek ini mengombinasikan **4 metode numerik** untuk menganalisis lendutan balok sederhana:
+1. **Runge-Kutta Orde 4 (RK4):** Menyelesaikan persamaan diferensial biasa (ODE) lendutan balok $EI \frac{d^2y}{dx^2} = M(x)$.
+2. **Metode Secant (*Shooting Method*):** Mencari akar persamaan untuk menentukan kemiringan awal $\theta_0 = y'(0)$ sehingga syarat batas ujung kanan $y(L) = 0$ terpenuhi.
+3. **Integrasi Numerik (Simpson 1/3):** Memvalidasi kurva lendutan dari hasil integrasi sudut kemiringan $\theta(x)$.
+4. **Diferensiasi Numerik (*Central Difference*):** Menentukan posisi lendutan maksimum di mana $\frac{dy}{dx} = 0$.
+
+## 8. Hasil Grafik Lendutan Balok (Numerik vs Analitik)
+![Grafik Lendutan Balok](grafik_lendutan_balok.png)
