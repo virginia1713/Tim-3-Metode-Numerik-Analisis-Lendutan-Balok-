@@ -17,3 +17,31 @@ Tugas Besar Metode Numerik (Tim 3) - Analisis dan simulasi numerik lendutan balo
 | :--- | :--- | :--- | :--- |
 | 1 | Project planning | Completed | All members |
 | 2 | Penyusunan skenario, parameter dan justifikasi, asumsi, serta model matematis di README | Completed | All Members |
+# Analisis Reaksi Tumpuan, SFD, dan BMD Balok Sederhana
+
+Program ini dibuat untuk menghitung reaksi perletakan ($R_A$ dan $R_B$), gaya lintang (SFD), dan momen lentur (BMD) pada balok sederhana dengan beban terpusat, sekaligus memvisualisasikan grafiknya.
+
+## Sumber Studi Kasus
+* **Buku:** Mekanika Teknik untuk SMK/MAK Kelas X (Edisi 2013)
+* **Bagian:** Gambar 48 & 49 (Contoh soal balok dengan dua beban terpusat)
+
+## Cara Menjalankan Program
+1. Pastikan Python sudah terinstal di komputer Anda.
+2. Instal library yang dibutuhkan (jika ada, misalnya `numpy` dan `matplotlib`):
+   ```bash
+   pip install numpy matplotlib
+   ```
+3. Jalankan program melalui terminal/command prompt:
+   ```bash
+   python main.py
+   ```
+
+## Parameter Soal
+* Beban terpusat: $P_1 = 1,5\text{ kN}$ dan $P_2 = 2\text{ kN}$
+* Jarak: $A-C = 2\text{ m}$, $C-D = 3\text{ m}$, $D-B = 1\text{ m}$
+
+## Hasil Output Program
+![Grafik SFD dan BMD](images/hasil_grafik.png)
+
+## Catatan Validasi
+*(Di bagian ini nanti kamu bisa menuliskan perbandingan hasil kodingan dengan perhitungan manual di buku)*
