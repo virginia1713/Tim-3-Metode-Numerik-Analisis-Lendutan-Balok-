@@ -1,13 +1,22 @@
 {
-  "panjang_bentang_m": 8.0,
-  "beban_terpusat": [
-    {"nama": "P1", "posisi_m": 2.0, "gaya_kN": 1.5},
-    {"nama": "P2", "posisi_m": 5.0, "gaya_kN": 2.0}
-  ],
-  "material_dan_profil": {
-    "profil": "W 10x33",
-    "E_kN_m2": 200000000.0,
-    "I_m4": 0.00007076
+  "geometri": {
+    "L": 6.0,
+    "a": 2.0,
+    "b1": 3.0,
+    "b2": 1.0
   },
-  "jumlah_grid_n": 800
+  "beban": {
+    "P1": 1500.0,
+    "P2": 2000.0
+  },
+  "material": {
+    "E": 200000000000.0,
+    "I": 0.00001
+  },
+  "numerik": {
+    "n": 200,
+    "h": 0.03,
+    "tol": 1e-9,
+    "max_iter": 50
+  }
 }
