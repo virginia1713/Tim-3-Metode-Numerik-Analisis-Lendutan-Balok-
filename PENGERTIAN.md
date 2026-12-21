@@ -41,6 +41,7 @@ Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan a
 | Kekakuan lentur | EI | 126.900 kN·m² | Hasil kali E × I |
 | Lendutan izin | δ_izin | L/360 = 22,22 mm | Batas lendutan untuk lantai (SNI 2847:2019, tabel batas lendutan) |
 
+
 ## 7. Asumsi Model
 
 1. Balok prismatik (penampang konstan sepanjang bentang).
