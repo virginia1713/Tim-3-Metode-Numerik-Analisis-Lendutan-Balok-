@@ -7,6 +7,7 @@ Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan a
 * **A. Pembebanan Terpusat (P):** Beban yang menekan hanya pada satu titik tertentu di atas balok. Di dalam jurnal, beban ini digambarkan sebagai beban titik dari pertemuan balok anak ke balok induk, serta gaya gempa atau angin yang bekerja tepat pada titik lantai.
 * **B. Pembebanan Terbagi Merata (q):** Beban yang tersebar rata di sepanjang bentang balok. Di dalam jurnal, beban ini berasal dari berat pelat lantai dan penghuni yang diratakan sepanjang balok.
 * **C. Pembebanan Kombinasi:** Gabungan dari beberapa beban yang bekerja bersamaan pada satu balok, misalnya beban merata dan beban terpusat yang bekerja bareng, atau gabungan beban mati dan beban hidup.
+* **D. Beban Bergerak / Berpindah (Moving Load):** Beban terpusat yang posisinya berubah sepanjang bentang (misalnya roda kendaraan di gelagar kecil), sehingga titik kritis lendutan maksimum tidak selalu berada di $x = L/2$ saat beban tidak di tengah.
 
 ## 3. Jenis jenis Tumpuan
 
