@@ -1,6 +1,6 @@
 ## 1. Latar Masalah
 
-Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan akibat beban yang bekerja. Lendutan yang berlebihan dapat mengganggu fungsi struktur, misalnya menyebabkan retak pada finishing lantai dan dinding partisi. Proyek ini berfokus pada **analisis lendutan layan**, bukan perencanaan tulangan atau kapasitas balok.
+Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan akibat beban yang bekerja. Lendutan yang berlebihan dapat mengganggu fungsi struktur, misalnya menyebabkan retak pada finishing lantai dan dinding partisi. Proyek ini berfokus pada **analisis lendutan layan**, bukan perencanaan tulangan atau kapasitas balok. Oleh karena itu, lendutan maksimum perlu diverifikasi terhadap batas layan ($\delta_{\text{izin}} = L/360$ sesuai SNI 2847:2019), dan pendekatan numerik dipakai untuk memetakan profil lendutan serta menguji ketelitian integrasi sebelum mengandalkan rumus cepat atau pustaka siap pakai.   
 
 ## 2. Jenis jenis Pembebanan
 
