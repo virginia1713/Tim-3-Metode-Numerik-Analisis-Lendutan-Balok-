@@ -1,6 +1,6 @@
 ## 1. Latar Masalah
 
-Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan akibat beban yang bekerja. Lendutan yang berlebihan dapat mengganggu fungsi struktur, misalnya menyebabkan retak pada finishing lantai dan dinding partisi. Proyek ini berfokus pada **analisis lendutan layan**, bukan perencanaan tulangan atau kapasitas balok.
+Balok lantai pada gedung bertumpu sederhana (sendi dan rol) dan mengalami lendutan akibat beban yang bekerja. Lendutan yang berlebihan dapat mengganggu fungsi struktur, misalnya menyebabkan retak pada finishing lantai dan dinding partisi. Proyek ini berfokus pada **analisis lendutan layan**, bukan perencanaan tulangan atau kapasitas balok.
 
 ## 2. Jenis jenis Pembebanan
 
