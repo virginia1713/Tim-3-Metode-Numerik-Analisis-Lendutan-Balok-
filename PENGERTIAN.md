@@ -1,9 +1,7 @@
 ## 1. Latar Masalah
 
 Balok lantai pada gedung bertumpu sederhana (sendi dan rol) dan mengalami lendutan akibat beban yang bekerja. Lendutan yang berlebihan dapat mengganggu fungsi struktur, misalnya menyebabkan retak pada finishing lantai dan dinding partisi. Proyek ini berfokus pada **analisis lendutan layan**, bukan perencanaan tulangan atau kapasitas balok.
-## Latar Belakang
 
-Lendutan balok merupakan parameter kritis dalam perancangan struktur yang merepresentasikan deformasi vertikal akibat beban, sehingga memengaruhi keamanan, keandalan layan, dan umur pakai komponen. Dalam pengembangan perangkat lunak rekayasa di GitHub, konsep ini perlu dirumuskan sebagai model matematis (seperti persamaan Euler–Bernoulli) agar dapat diimplementasikan menjadi fungsi komputasi, divalidasi dengan pengujian otomatis, dan direplikasi secara terbuka.
 ## 2. Jenis jenis Pembebanan
 
 * **A. Pembebanan Terpusat (P):** Beban yang menekan hanya pada satu titik tertentu di atas balok. Di dalam jurnal, beban ini digambarkan sebagai beban titik dari pertemuan balok anak ke balok induk, serta gaya gempa atau angin yang bekerja tepat pada titik lantai.
