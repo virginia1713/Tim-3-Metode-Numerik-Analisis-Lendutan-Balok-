@@ -125,8 +125,6 @@ dθ/dx = M(x) / EI
 
 y(0) = 0 dan y(L) = 0 (tumpuan sendi dan rol).
 
-### 8.5 
-
 ## 9. Rencana Metode Numerik
 
 | Metode | Fungsi dalam proyek | Alasan |
