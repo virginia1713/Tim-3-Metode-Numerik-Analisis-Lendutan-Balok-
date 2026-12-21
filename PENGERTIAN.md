@@ -13,7 +13,6 @@ Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan a
 
 * **A. Tumpuan Sendi:** Penopang ujung balok yang menahan gerakan ke atas-bawah dan ke kiri-kanan, tapi membiarkan balok bebas melengkung (berotasi).
 * **B. Tumpuan Rol:** Penopang ujung balok yang hanya menahan gerakan ke atas-bawah, sehingga balok bebas bergeser memanjang ke kiri-kanan dan bebas melengkung.
-* **C. Tumpuan Jepit (Fixed Support):** Menahan translasi vertikal, translasi horizontal, sekaligus rotasi ($y = 0$, $u = 0$, dan $\theta = 0$), sehingga menimbulkan momen jepit di ujung balok.
 
 ## 4. Alasan Memilih Beban Terpusat & Tumpuan Sendi–Rol
 
