@@ -44,11 +44,11 @@ Balok lantai pada gedung bertumpu sederhana (sendi dan rol) dan mengalami lendut
 ## 7. Asumsi Model
 
 1. Balok prismatik (penampang konstan sepanjang bentang).
-2. Material elastis linier dan homogen.
-3. Lendutan kecil (teori balok Euler-Bernoulli).
-4. Beban statis; berat sendiri balok diabaikan.
-5. Deformasi akibat geser diabaikan.
-6. Penampang utuh (pengaruh retak beton tidak diperhitungkan).
+2. Material elastis linier dan sejenis(homogen).
+14. Lendutan kecil (teori balok Euler-Bernoulli).
+15. Beban statis; berat sendiri balok diabaikan.
+16. Deformasi akibat geser diabaikan.
+17. Penampang utuh (pengaruh retak beton tidak diperhitungkan).
 
 ## 8. Model Matematis
 
