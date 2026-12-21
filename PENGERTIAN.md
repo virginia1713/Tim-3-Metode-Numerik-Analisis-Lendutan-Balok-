@@ -49,6 +49,8 @@ Balok lantai pada gedung bertumpu sederhana (sendi-rol) dan mengalami lendutan a
 4. Beban statis; berat sendiri balok diabaikan.
 5. Deformasi akibat geser diabaikan.
 6. Penampang utuh (pengaruh retak beton tidak diperhitungkan).
+7. Tumpuan ideal tanpa gesekan & penurunan
+8. Efek jangka panjang & dinamik diabaikan
 
 ## 8. Model Matematis
 
