@@ -179,4 +179,3 @@ hasil/      # grafik dan tabel keluaran
 3. SNI 2847:2019, *Persyaratan Beton Struktural untuk Bangunan Gedung* (modulus elastisitas, tinggi minimum balok, batas lendutan).
 4. Dokumentasi SciPy, `scipy.integrate.solve_ivp`.
 
-
